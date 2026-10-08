@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yuxuan Miao — Portfolio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0A0A0D;
+    --bg-soft:#0F1013;
+    --surface:#15161B;
+    --surface-2:#1B1C22;
+    --border:#26272E;
+    --text:#F2F2F5;
+    --muted:#93949E;
+    --cyan:#4DD9E8;
+    --cyan-soft:rgba(77,217,232,0.12);
+    --purple:#A78BFA;
+    --orange:#FB923C;
+    --teal:#34D8A3;
+    --gold:#F2C14E;
+    --pink:#F472B6;
+    --grad:linear-gradient(100deg, var(--cyan), var(--purple) 45%, var(--pink) 75%, var(--orange));
+    --font-display:'Poppins', 'Segoe UI', sans-serif;
+    --font-body:'Inter', 'Segoe UI', sans-serif;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; scroll-padding-top:80px; }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} *{animation:none!important; transition:none!important;} }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding-inline:24px;
+    overflow-x:clip;           /* lets the awards carousel bleed to the screen edge */
+    counter-reset:sec;
+  }
+  .wrap{ max-width:1240px; margin:0 auto; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  img{ max-width:100%; display:block; }
+  ::selection{ background:var(--cyan); color:var(--bg); }
+
+  /* ================= BACKGROUND FX ================= */
+  /* Fixed decorative layer: a faint grid + three slowly drifting colour
+     blobs ("aurora"). Pure CSS; sits behind everything via z-index:-1. */
+  .bg-fx{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  .bg-fx::before{
+    content:""; position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  }
+  .blob{ position:absolute; width:560px; aspect-ratio:1; border-radius:50%; filter:blur(120px); opacity:0.22; animation:drift 26s ease-in-out infinite alternate; }
+  .blob.b1{ background:var(--cyan);   top:-180px; left:-120px; }
+  .blob.b2{ background:var(--purple); top:10%;   right:-200px; animation-duration:32s; }
+  .blob.b3{ background:var(--pink);   bottom:-260px; left:30%; opacity:0.14; animation-duration:38s; }
+  @keyframes drift{
+    0%  { transform:translate(0,0) scale(1); }
+    50% { transform:translate(120px,80px) scale(1.15); }
+    100%{ transform:translate(-60px,160px) scale(0.95); }
+  }
+
+  /* Reading-progress bar at the very top — CSS scroll-driven animation
+     (Chrome/Edge/Safari 26+). Browsers without support simply don't show it. */
+  .progress{
+    position:fixed; top:0; left:0; right:0; height:3px; z-index:200;
+    background:var(--grad); transform-origin:0 50%; transform:scaleX(0);
+  }
+  @supports (animation-timeline: scroll()){
+    .progress{ animation:grow linear both; animation-timeline:scroll(root); }
+  }
+  @keyframes grow{ to{ transform:scaleX(1); } }
+
+  /* ================= NAV ================= */
+  header.nav{
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,10,13,0.72);
+    backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid var(--border);
+    margin-inline:-24px; padding-inline:24px;
+  }
+  header.nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-block:18px;
+  }
+  .logo{
+    font-family:var(--font-display); font-weight:800; font-size:1.3rem;
+    letter-spacing:0.02em;
+    background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  nav.links{ display:flex; gap:34px; }
+  nav.links a{
+    position:relative;
+    font-size:0.78rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--muted); transition:color .15s ease;
+  }
+  nav.links a::after{
+    content:""; position:absolute; left:0; right:0; bottom:-6px; height:2px; border-radius:2px;
+    background:var(--grad); transform:scaleX(0); transform-origin:left; transition:transform .25s ease;
+  }
+  nav.links a:hover{ color:var(--text); }
+  nav.links a:hover::after{ transform:scaleX(1); }
+
+  /* Nav-link "active" state, driven purely by CSS (:has() + :target) —
+     no JavaScript. It lights up the link matching whichever section you
+     last clicked into (URL fragment), rather than continuously tracking
+     scroll position — a scroll-tracking version needs JS to read scroll
+     offsets, so this is the closest same-effect trick without a <script>. */
+  body:has(#work:target) nav.links a[href="#work"],
+  body:has(#research:target) nav.links a[href="#research"],
+  body:has(#education:target) nav.links a[href="#education"],
+  body:has(#awards:target) nav.links a[href="#awards"],
+  body:has(#skills:target) nav.links a[href="#skills"],
+  body:has(#contact:target) nav.links a[href="#contact"]{
+    color:var(--text); font-weight:700;
+  }
+
+  /* Mobile nav toggle — pure CSS "checkbox hack", no JavaScript.
+     .nav-toggle-input is the hidden checkbox; .nav-toggle is the visible
+     label acting as the button; checking it (tapping the label) reveals
+     nav.links via the sibling selector below. */
+  .nav-toggle-input{ display:none; }
+  .nav-toggle{ display:none; background:none; border:1px solid var(--border); color:var(--text);
+    width:38px; height:38px; border-radius:6px; font-size:1.1rem; cursor:pointer;
+    align-items:center; justify-content:center; }
+  @media (max-width:760px){
+    nav.links{
+      position:absolute; top:100%; left:0; right:0;
+      flex-direction:column; gap:0;
+      background:var(--bg-soft); border-bottom:1px solid var(--border);
+      max-height:0; overflow:hidden; transition:max-height .25s ease;
+    }
+    .nav-toggle-input:checked ~ nav.links{ max-height:320px; }
+    nav.links a{ padding:16px 24px; border-top:1px solid var(--border); }
+    nav.links a::after{ display:none; }
+    .nav-toggle{ display:flex; }
+  }
+
+  /* ================= SECTION SHELL ================= */
+  section{ padding-block:80px; border-bottom:1px solid var(--border); }
+  @media (min-width:1024px){ section{ padding-block:112px; } }
+  section:last-of-type{ border-bottom:none; }
+  section[id]:not(.hero){ counter-increment:sec; }
+  .eyebrow{
+    font-family:var(--font-body); font-size:0.75rem; font-weight:700;
+    letter-spacing:0.16em; text-transform:uppercase; color:var(--cyan);
+    margin-bottom:14px; display:flex; align-items:center; gap:12px;
+  }
+  /* Auto-numbered eyebrows: "01 — CAREER", "02 — INDEPENDENT WORK", ... */
+  .eyebrow::before{
+    content:counter(sec, decimal-leading-zero);
+    color:var(--muted); font-weight:600;
+  }
+  h2.section-title{
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(1.9rem, 4vw, 3rem); line-height:1.15;
+    margin-bottom:48px;
+  }
+  h2.section-title::after{ content:"."; color:var(--cyan); }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:48px; }
+  .section-head h2.section-title{ margin-bottom:0; }
+
+  /* Scroll-reveal — cards fade/slide up as they enter the viewport.
+     CSS scroll-driven animations; unsupported browsers just show content. */
+  @supports (animation-timeline: view()){
+    .job-card, .edu-card, .skill-card, .contact-panel, .award-shell, h2.section-title{
+      animation:reveal linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 45%;
+    }
+  }
+  @keyframes reveal{
+    from{ opacity:0; transform:translateY(48px) scale(0.98); }
+    to  { opacity:1; transform:none; }
+  }
+
+  /* ================= HERO ================= */
+  .hero{
+    min-height:min(calc(100vh - 75px), 880px);
+    display:grid; grid-template-columns:1.15fr 0.85fr; align-items:center; gap:72px;
+    padding-block:72px;
+  }
+  .hero-copy > *{ animation:rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-copy > :nth-child(2){ animation-delay:.08s; }
+  .hero-copy > :nth-child(3){ animation-delay:.16s; }
+  .hero-copy > :nth-child(4){ animation-delay:.24s; }
+  .hero-copy > :nth-child(5){ animation-delay:.32s; }
+  .hero-copy > :nth-child(6){ animation-delay:.40s; }
+  .hero-copy > :nth-child(7){ animation-delay:.48s; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(24px); } to{ opacity:1; transform:none; } }
+
+  .badge{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--cyan); background:var(--cyan-soft); border:1px solid rgba(77,217,232,0.35);
+    padding:8px 16px; border-radius:999px; margin-bottom:28px;
+  }
+  .badge .dot{ position:relative; width:7px; height:7px; border-radius:50%; background:var(--teal); }
+  .badge .dot::after{
+    content:""; position:absolute; inset:0; border-radius:50%; background:var(--teal);
+    animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite;
+  }
+  @keyframes ping{ 75%,100%{ transform:scale(2.6); opacity:0; } }
+
+  .hello{ font-family:var(--font-display); font-weight:600; font-size:1.15rem; color:var(--muted); margin-bottom:4px; }
+
+  h1.name{
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(2.8rem, 6.6vw, 5.6rem); line-height:1;
+    letter-spacing:-0.025em; margin-bottom:28px;
+  }
+  h1.name .accent{
+    background:linear-gradient(90deg, var(--cyan), var(--purple), var(--pink), var(--cyan));
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shimmer 8s linear infinite;
+  }
+  @keyframes shimmer{ to{ background-position:300% 0; } }
+
+  .role-tags{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:26px; }
+  .role-tag{
+    font-size:0.85rem; font-weight:600; color:var(--text);
+    background:rgba(21,22,27,0.7); border:1px solid var(--border);
+    padding:8px 16px; border-radius:999px;
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .role-tag:hover{ border-color:var(--cyan); color:var(--cyan); }
+
+  p.hero-desc{ max-width:58ch; color:var(--muted); font-size:1.05rem; line-height:1.75; margin-bottom:36px; }
+
+  .stat-row{ display:flex; flex-wrap:wrap; gap:16px; max-width:520px; margin-bottom:40px; }
+  .stat-tile{
+    flex:1 1 0; min-width:170px;
+    background:rgba(21,22,27,0.7); border:1px solid var(--border); border-radius:12px;
+    padding:18px 20px; backdrop-filter:blur(6px);
+  }
+  .stat-tile .num{
+    font-family:var(--font-display); font-weight:800; font-size:2rem; line-height:1.1;
+    background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .stat-tile .label{ font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:6px; }
+
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:14px; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-weight:700; font-size:0.9rem; padding:14px 26px; border-radius:10px; border:none; cursor:pointer;
+    font-family:var(--font-body);
+    transition:transform .15s ease, box-shadow .25s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn-solid{ background:var(--grad); background-size:150% 100%; color:#0A0A0D; }
+  .btn-solid:hover{ transform:translateY(-2px); box-shadow:0 12px 32px -8px rgba(167,139,250,0.6); }
+  .btn-outline{ border:1px solid var(--border); color:var(--text); background:rgba(21,22,27,0.6); }
+  .btn-outline:hover{ border-color:var(--cyan); color:var(--cyan); }
+
+  /* Square icon-only social buttons (LinkedIn / Instagram). Same height as
+     .btn; on hover they fill with each platform's own colour. */
+  .btn-icon{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:50px; height:50px; border-radius:10px;
+    border:1px solid var(--border); color:var(--text); background:rgba(21,22,27,0.6);
+    transition:transform .15s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .btn-icon svg{ width:20px; height:20px; }
+  .btn-icon:hover{ transform:translateY(-2px); border-color:transparent; color:#fff; }
+  .btn-linkedin:hover{ background:#0A66C2; box-shadow:0 12px 28px -10px rgba(10,102,194,0.8); }
+  .btn-instagram:hover{
+    background:linear-gradient(45deg, #F58529, #DD2A7B 50%, #8134AF);
+    box-shadow:0 12px 28px -10px rgba(221,42,123,0.8);
+  }
+
+  /* --- Hero visual: photo with a spinning gradient ring + floating chips --- */
+  .hero-visual{
+    position:relative; isolation:isolate; justify-self:center;
+    width:min(400px, 78vw); aspect-ratio:1;
+    animation:rise 1s .2s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .hero-visual::before, .hero-visual::after{
+    content:""; position:absolute; border-radius:50%;
+    background:conic-gradient(var(--cyan), var(--purple), var(--pink), var(--orange), var(--cyan));
+    animation:spin 10s linear infinite;
+  }
+  .hero-visual::before{ inset:0; }
+  .hero-visual::after{ inset:-14px; filter:blur(48px); opacity:.45; z-index:-1; }
+  @keyframes spin{ to{ transform:rotate(1turn); } }
+
+  /* --- IMAGE PLACEHOLDER 1/3: profile photo --- */
+  /* To replace: swap the .avatar-placeholder <div> below for
+     <img class="avatar" src="your-photo-filename.jpg" alt="Yuxuan Miao">
+     Recommended: a square crop, at least 500x500px. */
+  .avatar, .avatar-placeholder{
+    position:absolute; inset:5px; z-index:1;
+    width:calc(100% - 10px); height:calc(100% - 10px); border-radius:50%;
+    object-fit:cover; border:6px solid var(--bg);
+  }
+  .avatar-placeholder{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--surface); color:var(--muted); font-size:0.7rem; text-align:center; line-height:1.4; padding:10px;
+  }
+
+  .float-chip{
+    position:absolute; z-index:2; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:0.82rem; font-weight:600;
+    background:rgba(21,22,27,0.78); backdrop-filter:blur(10px);
+    border:1px solid var(--border); border-radius:12px; padding:10px 14px;
+    box-shadow:0 14px 30px -12px rgba(0,0,0,0.7);
+    animation:float 6s ease-in-out infinite;
+  }
+  .float-chip .k{ color:var(--muted); font-weight:500; }
+  .chip-a{ top:8%;  left:-14%; }
+  .chip-b{ top:46%; right:-16%; animation-delay:-2s; }
+  .chip-c{ bottom:4%; left:-4%; animation-delay:-4s; }
+  @keyframes float{ 0%,100%{ translate:0 0; } 50%{ translate:0 -12px; } }
+
+  @media (max-width:900px){
+    .hero{ grid-template-columns:1fr; gap:48px; min-height:auto; text-align:center; padding-block:56px; }
+    .hero-visual{ order:-1; width:min(280px, 70vw); }
+    .role-tags, .hero-actions, .stat-row{ justify-content:center; }
+    .stat-row, p.hero-desc{ margin-inline:auto; }
+    .chip-a{ left:-18%; } .chip-b{ right:-18%; } .chip-c{ display:none; }
+  }
+  @media (max-width:600px){ .stat-tile{ flex:1 1 100%; } }
+
+  /* ================= MARQUEE ================= */
+  /* Infinite scrolling strip. The two .marquee-group copies are identical,
+     so sliding the track by -50% loops seamlessly. */
+  .marquee{
+    margin-inline:-24px; overflow:hidden;
+    border-block:1px solid var(--border); background:rgba(15,16,19,0.6);
+    mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .marquee-track{ display:flex; width:max-content; animation:marquee 40s linear infinite; }
+  .marquee:hover .marquee-track{ animation-play-state:paused; }
+  .marquee-group{ display:flex; align-items:center; gap:40px; padding:22px 40px 22px 0; }
+  .marquee-group span{ font-family:var(--font-display); font-weight:600; font-size:1.15rem; color:var(--muted); white-space:nowrap; }
+  .marquee-group i{ font-style:normal; color:var(--cyan); font-size:0.9rem; }
+  @keyframes marquee{ to{ transform:translateX(-50%); } }
+
+  /* ================= CARD HOVER (shared) ================= */
+  /* Uses `translate` (not `transform`) so it doesn't clash with the
+     scroll-reveal animation, which animates `transform`. */
+  .job-card, .edu-card, .skill-card, .award-card{
+    transition:translate .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease, border-color .3s ease;
+  }
+  .job-card:hover, .edu-card:hover, .skill-card:hover, .award-card:hover{
+    translate:0 -5px;
+    box-shadow:0 24px 48px -24px color-mix(in srgb, var(--accent, var(--cyan)) 55%, transparent);
+  }
+
+  /* ================= WORK ================= */
+  .job-card{
+    background:linear-gradient(135deg, color-mix(in srgb, var(--accent, var(--cyan)) 6%, var(--surface)), var(--surface) 55%);
+    border:1px solid var(--border); border-left:3px solid var(--accent, var(--cyan));
+    border-radius:14px; padding:30px 32px; margin-bottom:22px;
+  }
+  .job-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
+  .job-org{ font-family:var(--font-display); font-weight:700; font-size:1.18rem; line-height:1.35; }
+  .job-role{ color:var(--muted); font-size:0.92rem; margin-bottom:4px; }
+  .job-meta{ font-size:0.8rem; color:var(--muted); margin-bottom:16px; }
+  .job-pill{
+    font-size:0.72rem; font-weight:700; letter-spacing:0.03em;
+    padding:5px 12px; border-radius:999px;
+    background:color-mix(in srgb, var(--accent, var(--cyan)) 16%, transparent);
+    color:var(--accent, var(--cyan));
+    white-space:nowrap;
+  }
+  .job-bullets li{ position:relative; padding-left:20px; color:#D6D7DC; font-size:0.95rem; margin-bottom:10px; }
+  .job-bullets li:last-child{ margin-bottom:0; }
+  .job-bullets li::before{ content:"▸"; position:absolute; left:0; color:var(--accent, var(--cyan)); }
+
+  /* Desktop: two-column card — company/role/date on the left, bullets on
+     the right — so wide screens aren't one long skinny column of text. */
+  @media (min-width:900px){
+    .job-card{
+      display:grid; grid-template-columns:minmax(260px, 340px) 1fr; column-gap:56px;
+      grid-template-rows:auto 1fr;
+      grid-template-areas:"head bullets" "meta bullets";
+      padding:36px 40px;
+    }
+    .job-head{ grid-area:head; flex-direction:column; gap:10px; margin-bottom:10px; }
+    .job-meta{ grid-area:meta; margin-bottom:0; }
+    .job-bullets{ grid-area:bullets; padding-left:40px; border-left:1px solid var(--border); }
+  }
+
+  /* ================= EDUCATION ================= */
+  .edu-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:22px; }
+  @media (max-width:900px){ .edu-grid{ grid-template-columns:1fr; } }
+  .edu-card{
+    --accent:var(--purple);
+    display:flex; align-items:center; gap:22px;
+    background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--purple);
+    border-radius:14px; padding:28px 30px;
+  }
+  @media (max-width:560px){ .edu-card{ flex-direction:column; align-items:flex-start; } }
+
+  /* --- IMAGE PLACEHOLDER 2/3 and 3/3: school logos --- */
+  /* To replace: swap the .school-logo-placeholder <div> for
+     <img class="school-logo" src="sjtu-logo.png" alt="SJTU"> or ntu-logo.png
+     Recommended: transparent-background PNG, square, ~200px per side. */
+  .school-logo, .school-logo-placeholder{
+    width:72px; height:72px; border-radius:10px; flex-shrink:0;
+  }
+  .school-logo{ object-fit:contain; background:var(--surface-2); padding:8px; }
+  .school-logo-placeholder{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--surface-2); border:1.5px dashed var(--border);
+    color:var(--muted); font-size:0.6rem; text-align:center; line-height:1.3; padding:4px;
+  }
+  .edu-degree{ font-family:var(--font-display); font-weight:700; font-size:1.08rem; margin-bottom:3px; }
+  .edu-school{ color:var(--purple); font-weight:600; font-size:0.92rem; margin-bottom:6px; }
+  .edu-tags{ display:flex; flex-wrap:wrap; gap:10px; }
+  .edu-tag{ font-size:0.78rem; color:var(--muted); }
+
+  /* ================= AWARDS / LEADERSHIP (horizontal carousel) ================= */
+  /* All cards sit in one row and scroll sideways with CSS scroll-snap
+     (trackpad swipe, touch, Shift + mouse wheel, or drag the scrollbar).
+     The track bleeds out to the right edge of the screen so the next card
+     peeks in, hinting there's more to scroll. */
+  .scroll-hint{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:0.78rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);
+  }
+  .scroll-hint .arrow{ display:inline-block; color:var(--cyan); animation:nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge{ 0%,100%{ translate:0 0; } 50%{ translate:6px 0; } }
+
+  .award-track{
+    display:flex; gap:24px;
+    overflow-x:auto; overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    margin-right:calc(50% - 50vw); padding-right:calc(50vw - 50%);
+    padding-block:8px 22px;
+    scrollbar-width:thin; scrollbar-color:var(--cyan) var(--surface-2);
+    mask-image:linear-gradient(90deg, #000 calc(100% - 120px), transparent);
+  }
+  .award-track::-webkit-scrollbar{ height:6px; }
+  .award-track::-webkit-scrollbar-track{ background:var(--surface-2); border-radius:6px; }
+  .award-track::-webkit-scrollbar-thumb{ background:var(--grad); border-radius:6px; }
+
+  .award-card{
+    flex:0 0 clamp(280px, 36vw, 440px); scroll-snap-align:start;
+    display:flex; flex-direction:column;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px;
+  }
+  /* Wide screens: exactly 3 full cards fill the content width; the 4th
+     peeks into the faded right margin to hint there's more to scroll. */
+  @media (min-width:1100px){
+    .award-card{ flex-basis:calc((100% - 48px) / 3); }
+    .award-track{ mask-image:linear-gradient(90deg, #000 calc(100% - 60px), transparent); }
+  }
+  .award-card:hover{ border-color:color-mix(in srgb, var(--accent, var(--cyan)) 50%, var(--border)); }
+  .award-icon{ font-size:1.5rem; margin-bottom:12px; }
+  .award-title{ font-family:var(--font-display); font-weight:700; font-size:1.08rem; line-height:1.4; margin-bottom:10px; }
+  .award-desc{ color:var(--muted); font-size:0.9rem; margin-bottom:16px; flex:1; }
+  .award-meta{
+    align-self:flex-start;
+    font-size:0.76rem; font-weight:700; color:var(--accent, var(--cyan));
+    background:color-mix(in srgb, var(--accent, var(--cyan)) 14%, transparent);
+    padding:5px 12px; border-radius:999px;
+  }
+
+  /* --- IMAGE PLACEHOLDER: CFA award photo --- */
+  /* To replace: swap the .award-image-placeholder <div> below for
+     <img class="award-image" src="your-photo-filename.jpg" alt="..."> */
+  .award-media{ overflow:hidden; border-radius:10px; margin-bottom:18px; }
+  .award-image, .award-image-placeholder{
+    width:100%; height:240px; object-fit:cover;
+    transition:transform .6s cubic-bezier(.2,.7,.2,1);
+  }
+  .award-card:hover .award-image{ transform:scale(1.06); }
+  .award-image-placeholder{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--surface-2); border:1.5px dashed var(--border);
+    color:var(--muted); font-size:0.72rem; text-align:center; line-height:1.4; padding:10px;
+  }
+
+  /* ================= SKILLS ================= */
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:860px){ .grid-3{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:600px){ .grid-3{ grid-template-columns:1fr; } }
+
+  .skill-card{
+    background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--accent, var(--cyan));
+    border-radius:14px; padding:26px;
+  }
+  .skill-head{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; margin-bottom:18px; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-size:0.8rem; color:var(--text); background:var(--surface-2);
+    border:1px solid var(--border); padding:7px 13px; border-radius:7px;
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .chip:hover{ border-color:var(--accent, var(--cyan)); color:var(--accent, var(--cyan)); }
+
+  /* ================= CONTACT ================= */
+  /* Gradient hairline border: inner fill on padding-box, gradient on border-box. */
+  .contact-panel{
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(135deg, var(--cyan), var(--purple) 50%, var(--pink)) border-box;
+    border:1px solid transparent; border-radius:20px;
+    padding:56px 48px; display:grid; grid-template-columns:1fr 1fr; gap:48px;
+    box-shadow:0 40px 80px -40px rgba(167,139,250,0.35);
+  }
+  @media (max-width:760px){ .contact-panel{ grid-template-columns:1fr; padding:36px 24px; } }
+  .contact-item{
+    display:flex; align-items:center; gap:14px;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; margin-bottom:14px; transition:border-color .2s ease;
+  }
+  .contact-item:hover{ border-color:var(--cyan); }
+  .contact-item .ic{ font-size:1.2rem; }
+  .contact-item .k{ font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .contact-item .v{ font-weight:600; font-size:0.95rem; word-break:break-word; }
+
+  /* The contact form posts to FormSubmit (formsubmit.co), a free service
+     that forwards each submission to the email in the form's action=.
+     Still zero JavaScript. The first submission triggers a one-time
+     activation email that must be confirmed before messages arrive.
+     .honeypot is a hidden spam trap: bots fill it in, people never see it. */
+  form.contact-form{ display:flex; flex-direction:column; gap:12px; }
+  form.contact-form .honeypot{ display:none; }
+  form.contact-form input, form.contact-form textarea{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; color:var(--text); font-family:var(--font-body); font-size:0.92rem;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  form.contact-form input:focus, form.contact-form textarea:focus{
+    outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px var(--cyan-soft);
+  }
+  form.contact-form textarea{ min-height:120px; resize:vertical; }
+  form.contact-form ::placeholder{ color:var(--muted); }
+
+  footer{
+    padding-block:32px 48px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:0.78rem; color:var(--muted); border-top:1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"></div>
+<div class="bg-fx" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">YM</a>
+    <input type="checkbox" id="navToggle" class="nav-toggle-input">
+    <label for="navToggle" class="nav-toggle" aria-label="Menu">☰</label>
+    <nav class="links" id="navLinks">
+      <a href="#work">Work</a>
+      <a href="#research">Research</a>
+      <a href="#education">Education</a>
+      <a href="#awards">Awards</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap" id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero" style="border-bottom:none;">
+    <div class="hero-copy">
+      <span class="badge"><span class="dot"></span>OPEN TO OPPORTUNITIES</span>
+
+      <p class="hello">Hi, I'm</p>
+      <h1 class="name">Yuxuan <span class="accent">Miao</span></h1>
+
+      <div class="role-tags">
+        <span class="role-tag">Business Analyst</span>
+        <span class="role-tag">Data Analyst</span>
+        <span class="role-tag">Strategy Research</span>
+      </div>
+
+      <p class="hero-desc">Currently pursuing an MSc in Business Analytics at Nanyang Technological University, after completing a dual degree in Finance and Computer Science at Shanghai Jiao Tong University. Focused on data analytics and market strategy for e-commerce and automotive businesses, with hands-on experience across TikTok Shop Southeast Asia, NIO, and S&amp;P Global Mobility — from data diagnostics through to strategy execution.</p>
+
+      <div class="stat-row">
+        <div class="stat-tile"><div class="num">4</div><div class="label">Analytics Internships</div></div>
+        <div class="stat-tile"><div class="num">2</div><div class="label">Markets: China &amp; SEA</div></div>
+        <!-- <div class="stat-tile"><div class="num">3rd</div><div class="label">CFA Research Challenge</div></div> -->
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="mailto:miao0060@e.ntu.edu.sg">Get In Touch →</a>
+        <a class="btn-icon btn-linkedin" href="https://www.linkedin.com/in/yuxuan-miao/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a class="btn-icon btn-instagram" href="https://www.instagram.com/yuxuanmeow/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <img class="avatar" src="pictures/avator2.jpg" alt="Yuxuan Miao">
+      <span class="float-chip chip-a">🎓 <span>MSc BA <span class="k">· NTU</span></span></span>
+      <span class="float-chip chip-b">🎓 <span>BEcon Finance<span class="k">· SJTU</span></span></span>
+      <span class="float-chip chip-c">🎓 <span>BEng CS<span class="k">· SJTU</span></span></span>
+    </div>
+  </section>
+</div>
+
+<!-- ================= MARQUEE ================= -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <div class="marquee-group">
+      <span>TikTok Shop SEA</span><i>✦</i><span>NIO</span><i>✦</i><span>S&amp;P Global Mobility</span><i>✦</i>
+      <span>Zheshang Securities</span><i>✦</i><span>NTU</span><i>✦</i><span>SJTU</span><i>✦</i>
+      <span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>Power BI</span><i>✦</i><span>NLP</span><i>✦</i>
+    </div>
+    <div class="marquee-group">
+      <span>TikTok Shop SEA</span><i>✦</i><span>NIO</span><i>✦</i><span>S&amp;P Global Mobility</span><i>✦</i>
+      <span>Zheshang Securities</span><i>✦</i><span>NTU</span><i>✦</i><span>SJTU</span><i>✦</i>
+      <span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>Power BI</span><i>✦</i><span>NLP</span><i>✦</i>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= WORK ================= -->
+  <section id="work">
+    <p class="eyebrow">Career</p>
+    <h2 class="section-title">Work Experience</h2>
+
+    <div class="job-card" style="--accent:var(--cyan);">
+      <div class="job-head">
+        <div>
+          <div class="job-org">TikTok Shop Southeast Asia · ByteDance</div>
+          <div class="job-role">Strategy Intern</div>
+        </div>
+        <span class="job-pill">E-commerce · Strategy</span>
+      </div>
+      <div class="job-meta">Mar 2026 – Jun 2026</div>
+      <ul class="job-bullets">
+        <li>Analyzed supply-side and merchant performance data, benchmarking TikTok Shop against Shopee competitively.</li>
+        <li>Built SQL diagnostic models to pinpoint supply chain and conversion funnel issues.</li>
+        <li>Contributed to a sourcing strategy for Vietnam's industrial belt, informing real operational decisions.</li>
+      </ul>
+    </div>
+
+    <div class="job-card" style="--accent:var(--purple);">
+      <div class="job-head">
+        <div>
+          <div class="job-org">NIO Inc.</div>
+          <div class="job-role">Business Analyst Intern</div>
+        </div>
+        <span class="job-pill">Automotive · DS · BI</span>
+      </div>
+      <div class="job-meta">Jul 2025 – Dec 2025</div>
+      <ul class="job-bullets">
+        <li>Built Power BI pricing dashboards with DAX-driven data modeling.</li>
+        <li>Extracted and cleaned data via SQL on virtual machines.</li>
+        <li>Automated market reports in Python and developed a cross-platform brand heat index.</li>
+      </ul>
+    </div>
+
+    <div class="job-card" style="--accent:var(--orange);">
+      <div class="job-head">
+        <div>
+          <div class="job-org">S&amp;P Global Mobility</div>
+          <div class="job-role">Consulting Analyst Intern</div>
+        </div>
+        <span class="job-pill">Research · Consulting</span>
+      </div>
+      <div class="job-meta">Sep 2024 – May 2025</div>
+      <ul class="job-bullets">
+        <li>Web-scraped competitor databases across automakers in Python to build a continuously updatable data source.</li>
+        <li>Co-authored strategy reports on EV battery-swapping and vehicle recycling.</li>
+        <li>Produced production-sales analyses and visualizations using Excel and Think-Cell.</li>
+      </ul>
+    </div>
+
+    <div class="job-card" style="--accent:var(--teal);">
+      <div class="job-head">
+        <div>
+          <div class="job-org">Zheshang Securities</div>
+          <div class="job-role">Equity Research Intern</div>
+        </div>
+        <span class="job-pill">Equity Research</span>
+      </div>
+      <div class="job-meta">Jan 2024 – Mar 2025</div>
+      <ul class="job-bullets">
+        <li>Wrote a deep-dive research report on the baijiu industry and tracked A-share market movements.</li>
+        <li>Ran WeChat official account operations.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= RESEARCH ================= -->
+  <section id="research">
+    <p class="eyebrow">Independent Work</p>
+    <h2 class="section-title">Research</h2>
+
+    <div class="job-card" style="--accent:var(--gold);">
+      <div class="job-head">
+        <div>
+          <div class="job-org">From Algorithms to Assets: AI Research and Firm Value in Healthcare</div>
+          <div class="job-role">Independent Researcher</div>
+        </div>
+        <span class="job-pill">NLP · Financial Modeling</span>
+      </div>
+      <!-- <div class="job-meta">Research Project</div> -->
+      <ul class="job-bullets">
+        <li>Processed 3,210 AI papers and 1,228 company filings using Python NLP, generating 500K+ semantic pairs.</li>
+        <li>Built a TF-IDF/BERT-based metric to quantify firms’ alignment with frontier AI technologies.</li>
+        <li>Applied panel regression and LLMs to evaluate AI’s impact on firm value and automate text analysis.</li>
+      </ul>
+    </div>
+
+    <div class="job-card" style="--accent:var(--pink);">
+      <div class="job-head">
+        <div>
+          <div class="job-org">Cross-Border Spillover Effects of Short-Selling Chinese Stocks on A-Shares</div>
+          <div class="job-role">Independent Researcher</div>
+        </div>
+        <span class="job-pill">DID · Financial Modeling</span>
+      </div>
+      <!-- <div class="job-meta">Research Project</div> -->
+      <ul class="job-bullets">
+        <li>Cleaned SDC/BoardEx data and crawled short-selling reports using Python pandas.</li>
+        <li>Applied GPT-4, LDA and sentiment analysis to identify textual patterns in short-selling events.</li>
+        <li>Built DID models with 19 controls and robustness tests to assess spillover effects on A-shares.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= EDUCATION ================= -->
+
+  <section id="education">
+    <p class="eyebrow">Background</p>
+    <h2 class="section-title">Education</h2>
+
+    <div class="edu-grid">
+      <div class="edu-card">
+        <img class="school-logo" src="pictures/ntu.png" alt="NTU logo">
+        <div>
+          <div class="edu-degree">MSc Business Analytics</div>
+          <div class="edu-school">Nanyang Technological University · Singapore</div>
+          <div class="edu-tags"><span class="edu-tag">Aug 2026 – Jun 2027</span><span class="edu-tag">In Progress</span></div>
+        </div>
+      </div>
+
+      <div class="edu-card">
+        <img class="school-logo" src="pictures/sjtu.png" alt="SJTU logo">
+        <div>
+          <div class="edu-degree">BEcon Finance &amp; BEng Computer Science</div>
+          <div class="edu-school">Shanghai Jiao Tong University</div>
+          <div class="edu-tags"><span class="edu-tag">Sep 2022 – Jun 2026</span><span class="edu-tag">Dual Degree</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AWARDS / LEADERSHIP ================= -->
+  <section id="awards">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Recognition</p>
+        <h2 class="section-title">Awards &amp; Leadership</h2>
+      </div>
+      <span class="scroll-hint">Swipe to explore <span class="arrow">→</span></span>
+    </div>
+
+    <div class="award-shell">
+      <div class="award-track">
+        <div class="award-card" style="--accent:var(--gold);">
+          <div class="award-media"><img class="award-image" src="pictures/cfa.jpg" alt="CFA Institute Research Challenge"></div>
+          <div class="award-icon">🏆</div>
+          <div class="award-title">CFA Institute Research Challenge</div>
+          <div class="award-desc">Conducted equity research on YUMC.N, analyzing industry dynamics, competitive landscape, financial performance, and valuation to develop a Buy recommendation.</div>
+          <div class="award-meta">Equity Research · 3rd Place</div>
+        </div>
+
+        <div class="award-card" style="--accent:var(--purple);">
+          <div class="award-media"><img class="award-image" src="pictures/antai.jpg" alt="Antai Cup Listed Company Investment Analysis Challenge"></div>
+          <div class="award-icon">🥇</div>
+          <div class="award-title">Antai Cup Listed Company Investment Analysis Challenge</div>
+          <div class="award-desc">Valued Kingsoft Office using DCF and comparable company analysis, and benchmarked its profitability, solvency, and overall financial health against competitors through DuPont analysis.</div>
+          <div class="award-meta">Equity Research · 1st Prize</div>
+        </div>
+
+        <div class="award-card" style="--accent:var(--pink);">
+          <div class="award-media"><img class="award-image" src="pictures/icbc.jpg" alt="ICBC FinTech Innovation Competition for National College Students"></div>
+          <div class="award-icon">💡</div>
+          <div class="award-title">ICBC FinTech Innovation Competition for National College Students</div>
+          <div class="award-desc">Designed an "ICH Living Garden" section for ICBC's e-Life app, featuring co-branded cards and points redemption to bring intangible cultural heritage into everyday life while expanding users' financial services and supporting heritage preservation.</div>
+          <div class="award-meta">Competition · 1st Prize</div>
+        </div>
+
+        <div class="award-card" style="--accent:var(--pink);">
+          <div class="award-media"><img class="award-image" src="pictures/tedxntu-web.jpg" alt="TEDxNTU Registration Volunteer"></div>
+          <div class="award-icon">🎤</div>
+          <div class="award-title">TEDxNTU · Registration Volunteer</div>
+          <div class="award-desc">Managed registration and VIP check-in for nearly 1,800 attendees, coordinating with different teams and interacting with speakers, volunteers, and guests to keep the event running smoothly.</div>
+          <div class="award-meta">Volunteering · Event Operations</div>
+        </div>
+
+        <div class="award-card" style="--accent:var(--cyan);">
+          <div class="award-media"><img class="award-image" src="pictures/scdu.jpg" alt="SJTU Student Career Development Association"></div>
+          <div class="award-icon">🎓</div>
+          <div class="award-title">SJTU Student Career Development Association</div>
+          <div class="award-desc">Held a Liaison Department Director role, organizing career-development activities for fellow students.</div>
+          <div class="award-meta">Student Organization · Leadership</div>
+        </div>
+
+        <div class="award-card" style="--accent:var(--teal);">
+          <div class="award-media"><img class="award-image" src="pictures/yushu.jpg" alt="“Living Heritage Empowers Rural Revitalization” Social Practice"></div>
+          <div class="award-icon">⛰️</div>
+          <div class="award-title">“Living Heritage Empowers Rural Revitalization” Social Practice</div>
+          <div class="award-desc">Led a cross-sector team to partner with Yushu ICH Association, conducted fieldwork in Qinghai to document endangered cultural heritage</div>
+          <div class="award-meta">Social Practice · Leadership</div>
+        </div>
+
+        <div class="award-card" style="--accent:var(--orange);">
+          <div class="award-media"><img class="award-image" src="pictures/running.jpg" alt="SJTU Long-Distance Running Team"></div>
+          <div class="award-icon">🏃</div>
+          <div class="award-title">SJTU Long-Distance Running Team</div>
+          <div class="award-desc">Member of the university long-distance running team; competed in the May Day Run and the December 9th Commemorative Run, and placed 4th in the 1500m at the SJTU Sports Meet. A dedicated marathon runner.</div>
+          <div class="award-meta">Athletics · 1500m 4th Place</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section id="skills">
+    <p class="eyebrow">Toolkit</p>
+    <h2 class="section-title">Skills &amp; Tools</h2>
+
+    <div class="grid-3">
+      <div class="skill-card" style="--accent:var(--cyan);">
+        <div class="skill-head">📈 Analytics &amp; BI</div>
+        <div class="chip-row">
+          <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">R</span>
+          <span class="chip">Power BI</span><span class="chip">Tableau</span><span class="chip">Bloomberg</span>
+        </div>
+      </div>
+
+      <div class="skill-card" style="--accent:var(--purple);">
+        <div class="skill-head">🧮 Modeling &amp; Research</div>
+        <div class="chip-row">
+          <span class="chip">Excel</span><span class="chip">Think-Cell</span>
+          <span class="chip">ML</span><span class="chip">NLP</span><span class="chip">MS Office</span>
+        </div>
+      </div>
+
+      <div class="skill-card" style="--accent:var(--orange);">
+        <div class="skill-head">💼 Business &amp; Strategy</div>
+        <div class="chip-row">
+          <span class="chip">Market Research</span><span class="chip">Strategy Reports</span>
+          <span class="chip">Competitive Benchmarking</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" style="border-bottom:none;">
+    <p class="eyebrow">Connect</p>
+    <h2 class="section-title">Get In Touch</h2>
+
+    <div class="contact-panel">
+      <div>
+        <div class="contact-item">
+          <span class="ic">📧</span>
+          <div><div class="k">Email</div><div class="v">miao0060@e.ntu.edu.sg</div></div>
+        </div>
+        <div class="contact-item">
+          <span class="ic">📍</span>
+          <div><div class="k">Location</div><div class="v">Singapore · Open to relocation</div></div>
+        </div>
+        <div class="contact-item">
+          <span class="ic">💼</span>
+          <div><div class="k">LinkedIn</div><div class="v">https://www.linkedin.com/in/yuxuan-miao/</div></div>
+        </div>
+      </div>
+
+      <!-- Submissions go via FormSubmit to the address in action=. See the
+           CSS comment above for setup notes. -->
+      <form class="contact-form" action="https://formsubmit.co/miao0060@e.ntu.edu.sg" method="POST">
+        <input type="hidden" name="_subject" value="New message from your portfolio site">
+        <input type="hidden" name="_template" value="table">
+        <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="text" name="name" placeholder="Your Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <textarea name="message" placeholder="Your Message" required></textarea>
+        <button type="submit" class="btn btn-solid">Send Message →</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <span>Yuxuan Miao</span>
+    <span>Updated 2026</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
