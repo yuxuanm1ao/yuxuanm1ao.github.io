@@ -93,15 +93,28 @@
     margin-inline:-24px; padding-inline:24px;
   }
   header.nav .wrap{
-    display:flex; align-items:center; justify-content:space-between;
+    display:flex; align-items:center; gap:24px;
     padding-block:18px;
   }
-  .logo{
-    font-family:var(--font-display); font-weight:800; font-size:1.3rem;
-    letter-spacing:0.02em;
-    background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  /* Left spacer balances the right-hand identity block so nav.links
+     (flex:0 0 auto between two equal flex:1 sides) reads as centered. */
+  .nav-spacer{ flex:1; }
+  @media (max-width:760px){ .nav-spacer{ display:none; } }
+
+  /* Right-hand identity: small round photo + full name, referencing
+     Farhan's wordmark-plus-name pattern but mirrored to the right. */
+  .identity{
+    flex:1; display:flex; align-items:center; justify-content:flex-end; gap:10px;
   }
-  nav.links{ display:flex; gap:34px; }
+  .identity-icon{
+    width:34px; height:34px; border-radius:50%; object-fit:cover;
+    border:1.5px solid var(--border); flex-shrink:0;
+  }
+  .identity-name{
+    font-family:var(--font-display); font-weight:700; font-size:0.95rem;
+    color:var(--text); white-space:nowrap;
+  }
+  nav.links{ display:flex; gap:34px; flex:0 0 auto; justify-content:center; }
   nav.links a{
     position:relative;
     font-size:0.78rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;
@@ -119,11 +132,12 @@
      last clicked into (URL fragment), rather than continuously tracking
      scroll position — a scroll-tracking version needs JS to read scroll
      offsets, so this is the closest same-effect trick without a <script>. */
-  body:has(#work:target) nav.links a[href="#work"],
-  body:has(#research:target) nav.links a[href="#research"],
-  body:has(#education:target) nav.links a[href="#education"],
-  body:has(#awards:target) nav.links a[href="#awards"],
+  body:has(#about:target) nav.links a[href="#about"],
+  body:has(#experience:target) nav.links a[href="#experience"],
+  body:has(#projects:target) nav.links a[href="#projects"],
   body:has(#skills:target) nav.links a[href="#skills"],
+  body:has(#education:target) nav.links a[href="#education"],
+  body:has(#activities:target) nav.links a[href="#activities"],
   body:has(#contact:target) nav.links a[href="#contact"]{
     color:var(--text); font-weight:700;
   }
@@ -280,6 +294,10 @@
     background:linear-gradient(45deg, #F58529, #DD2A7B 50%, #8134AF);
     box-shadow:0 12px 28px -10px rgba(221,42,123,0.8);
   }
+  .btn-github:hover{
+    background:#181717;
+    box-shadow:0 12px 28px -10px rgba(24,23,23,0.85);
+  }
 
   /* --- Hero visual: photo with a spinning gradient ring + floating chips --- */
   .hero-visual{
@@ -352,10 +370,10 @@
   /* ================= CARD HOVER (shared) ================= */
   /* Uses `translate` (not `transform`) so it doesn't clash with the
      scroll-reveal animation, which animates `transform`. */
-  .job-card, .edu-card, .skill-card, .award-card{
+  .job-card, .edu-card, .skill-card, .award-card, .project-card{
     transition:translate .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease, border-color .3s ease;
   }
-  .job-card:hover, .edu-card:hover, .skill-card:hover, .award-card:hover{
+  .job-card:hover, .edu-card:hover, .skill-card:hover, .award-card:hover, .project-card:hover{
     translate:0 -5px;
     box-shadow:0 24px 48px -24px color-mix(in srgb, var(--accent, var(--cyan)) 55%, transparent);
   }
@@ -394,6 +412,118 @@
     .job-meta{ grid-area:meta; margin-bottom:0; }
     .job-bullets{ grid-area:bullets; padding-left:40px; border-left:1px solid var(--border); }
   }
+
+  /* ================= PROJECT CARDS (vertical, KPI-led) =================
+     Referenced from riffarhan.com's project grid: a tall card with a tinted
+     KPI strip on top, title + overview below, and a "View details" link
+     pinned to the bottom. The whole upper block is one <a> that opens a
+     CSS-only modal (see PROJECT MODAL below); the bottom link is a separate
+     sibling <a> so it can point somewhere else (the project's repo) without
+     nesting anchors, which HTML doesn't allow. */
+  .projects-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));
+    gap:24px; margin-bottom:22px; justify-items:start;
+  }
+  .project-card{
+    width:100%; max-width:380px;
+    display:flex; flex-direction:column;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    overflow:hidden;
+  }
+  .project-open{ display:block; }
+  .project-kpis{
+    background:linear-gradient(135deg, color-mix(in srgb, var(--accent, var(--cyan)) 20%, var(--surface)), var(--surface) 75%);
+    border-bottom:1px solid var(--border);
+    padding:22px 24px 20px;
+  }
+  .project-badge{
+    display:block; font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--accent, var(--cyan)); margin-bottom:16px;
+  }
+  .project-stat-row{ display:flex; gap:16px; }
+  .project-stat .num{
+    font-family:var(--font-display); font-weight:800; font-size:1.4rem; line-height:1.15;
+    color:var(--accent, var(--cyan));
+  }
+  .project-stat .label{ font-size:0.7rem; color:var(--muted); line-height:1.35; margin-top:5px; }
+  .project-body{ padding:22px 24px 8px; flex:1; display:flex; flex-direction:column; }
+  .project-title{ font-family:var(--font-display); font-weight:700; font-size:1.15rem; margin-bottom:10px; }
+  .project-overview{ color:var(--muted); font-size:0.88rem; line-height:1.65; flex:1; }
+  .project-footer{ padding:16px 24px 22px; }
+  .project-link-code{
+    font-weight:700; font-size:0.84rem; color:var(--accent, var(--cyan));
+    display:inline-flex; align-items:center; gap:6px;
+  }
+
+  /* ================= PROJECT MODAL (CSS-only, :target) =================
+     Each case study lives in a hidden <div class="project-modal" id="...">.
+     Giving the card's <a href="#that-id"> focus shows it; the close "x" and
+     the footer nav link to #projects (the section id), which un-targets the
+     modal and lands back on the grid — no JavaScript involved. */
+  .project-modal{ display:none; position:fixed; inset:0; z-index:1000; }
+  .project-modal:target{ display:block; }
+  body:has(.project-modal:target){ overflow:hidden; }
+  .project-modal-backdrop{
+    position:absolute; inset:0; background:rgba(5,5,8,0.82); backdrop-filter:blur(6px);
+  }
+  .project-modal-panel{
+    position:relative; z-index:1; max-width:880px; margin:4vh auto; max-height:92vh; overflow-y:auto;
+    background:var(--bg-soft); border:1px solid var(--border); border-radius:20px;
+    padding:52px clamp(22px, 5vw, 56px) 56px;
+  }
+  @media (max-width:600px){ .project-modal-panel{ margin:0; max-height:100vh; border-radius:0; padding:24px 20px 40px; } }
+  .project-modal-close{
+    position:absolute; top:18px; right:18px; width:38px; height:38px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .project-modal-close:hover{ border-color:var(--accent, var(--cyan)); color:var(--accent, var(--cyan)); }
+  .modal-eyebrow{ font-size:0.75rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent, var(--cyan)); margin-bottom:14px; }
+  .modal-title{ font-family:var(--font-display); font-weight:800; font-size:clamp(1.6rem,4vw,2.3rem); line-height:1.15; margin-bottom:18px; }
+  .modal-lede{ color:#D6D7DC; font-size:1rem; line-height:1.75; max-width:70ch; margin-bottom:30px; }
+  .modal-meta-grid{ display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:28px; }
+  @media (max-width:640px){ .modal-meta-grid{ grid-template-columns:1fr; } }
+  .modal-meta-label{ font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .modal-meta-grid p{ font-size:0.9rem; color:var(--muted); line-height:1.6; }
+  .modal-view-code{
+    display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.86rem;
+    color:var(--bg); background:var(--accent, var(--cyan)); padding:11px 20px; border-radius:10px; margin-bottom:34px;
+  }
+  .modal-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:12px; }
+  @media (max-width:640px){ .modal-stats{ grid-template-columns:1fr; } }
+  .modal-stat-card{ background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:20px 18px; }
+  .modal-stat-card .num{ font-family:var(--font-display); font-weight:800; font-size:1.7rem; color:var(--accent, var(--cyan)); }
+  .modal-stat-card .label{ font-weight:600; font-size:0.86rem; margin-top:6px; }
+  .modal-stat-card .sub{ font-size:0.76rem; color:var(--muted); margin-top:4px; }
+  .modal-divider{ height:1px; background:var(--border); margin:40px 0; }
+  .modal-section{ margin-bottom:36px; }
+  .modal-label{ font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+  .modal-section p{ font-size:0.92rem; color:#D6D7DC; line-height:1.75; }
+  .modal-section p + p{ margin-top:14px; }
+  .modal-section ul{ padding:0; }
+  .modal-section ul li{ position:relative; padding-left:20px; font-size:0.92rem; color:#D6D7DC; line-height:1.7; margin-bottom:8px; }
+  .modal-section ul li::before{ content:"—"; position:absolute; left:0; color:var(--accent, var(--cyan)); }
+  .modal-approach{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  @media (max-width:880px){ .modal-approach{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:480px){ .modal-approach{ grid-template-columns:1fr; } }
+  .approach-step{ background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .approach-step .n{
+    display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%;
+    background:color-mix(in srgb, var(--accent, var(--cyan)) 18%, transparent); color:var(--accent, var(--cyan));
+    font-weight:700; font-size:0.76rem; margin-bottom:10px;
+  }
+  .approach-step h4{ font-family:var(--font-display); font-size:0.9rem; margin-bottom:8px; }
+  .approach-step p{ font-size:0.8rem; color:var(--muted); line-height:1.55; }
+  .modal-table-wrap{ overflow-x:auto; }
+  .modal-table{ width:100%; border-collapse:collapse; font-size:0.84rem; min-width:520px; }
+  .modal-table th{ text-align:left; font-size:0.68rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  .modal-table td{ padding:12px 14px; border-bottom:1px solid var(--border); color:#D6D7DC; vertical-align:top; }
+  .modal-table tr:last-child td{ border-bottom:none; }
+  .modal-note{ background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:18px 20px; font-size:0.84rem; color:var(--muted); line-height:1.65; margin-top:8px; }
+  .modal-nav{ display:flex; justify-content:space-between; gap:16px; margin-top:48px; padding-top:24px; border-top:1px solid var(--border); font-size:0.85rem; font-weight:700; }
+  .modal-nav a{ color:var(--accent, var(--cyan)); }
+  .modal-nav a:hover{ text-decoration:underline; }
 
   /* ================= EDUCATION ================= */
   .edu-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:22px; }
@@ -556,24 +686,31 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="#top">YM</a>
+    <div class="nav-spacer" aria-hidden="true"></div>
+
     <input type="checkbox" id="navToggle" class="nav-toggle-input">
     <label for="navToggle" class="nav-toggle" aria-label="Menu">☰</label>
     <nav class="links" id="navLinks">
-      <a href="#work">Work</a>
-      <a href="#research">Research</a>
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
       <a href="#education">Education</a>
-      <a href="#awards">Awards</a>
       <a href="#skills">Skills</a>
+      <a href="#activities">Activities</a>
       <a href="#contact">Contact</a>
     </nav>
+
+    <a class="identity" href="#top">
+      <img class="identity-icon" src="pictures/avator2.jpg" alt="">
+      <span class="identity-name">Yuxuan Miao</span>
+    </a>
   </div>
 </header>
 
 <div class="wrap" id="top">
 
   <!-- ================= HERO ================= -->
-  <section class="hero" id="hero" style="border-bottom:none;">
+  <section class="hero" id="about" style="border-bottom:none;">
     <div class="hero-copy">
       <span class="badge"><span class="dot"></span>OPEN TO OPPORTUNITIES</span>
 
@@ -601,6 +738,9 @@
         </a>
         <a class="btn-icon btn-instagram" href="https://www.instagram.com/yuxuanmeow/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
+        </a>
+        <a class="btn-icon btn-github" href="https://github.com/yuxuanm1ao" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.98 5.24.98 11.5c0 4.84 3.14 8.94 7.5 10.39.55.1.75-.24.75-.53 0-.26-.01-1.13-.02-2.04-3.05.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.2.92.1-.71.38-1.2.69-1.48-2.44-.28-5-1.22-5-5.43 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.22-2.56 5.15-5.01 5.42.39.34.74 1.01.74 2.04 0 1.47-.01 2.66-.01 3.02 0 .29.2.64.76.53 4.36-1.45 7.49-5.55 7.49-10.39C23.02 5.24 18.27.5 12 .5z"/></svg>
         </a>
       </div>
     </div>
@@ -633,9 +773,9 @@
 <div class="wrap">
 
   <!-- ================= WORK ================= -->
-  <section id="work">
+  <section id="experience">
     <p class="eyebrow">Career</p>
-    <h2 class="section-title">Work Experience</h2>
+    <h2 class="section-title">Experience</h2>
 
     <div class="job-card" style="--accent:var(--cyan);">
       <div class="job-head">
@@ -702,39 +842,56 @@
   </section>
 
   <!-- ================= RESEARCH ================= -->
-  <section id="research">
+  <section id="projects">
     <p class="eyebrow">Independent Work</p>
-    <h2 class="section-title">Research</h2>
+    <h2 class="section-title">Projects</h2>
 
-    <div class="job-card" style="--accent:var(--teal);">
-      <div class="job-head">
-        <div>
-          <div class="job-org">Moomoo × Qoder AI Trading Agent Challenge</div>
+    <!-- New vertical KPI-led card style (referencing riffarhan.com's project
+         grid). Only these first two projects have been converted so far —
+         the one below is still the original card format until it gets the
+         same treatment. -->
+    <div class="projects-grid">
+      <div class="project-card" style="--accent:var(--teal);">
+        <a class="project-open" href="#case-trading-agent" aria-label="Open case study: AI Trading Agent Team">
+          <div class="project-kpis">
+            <span class="project-badge">AI Agents · Quant Trading</span>
+            <div class="project-stat-row">
+              <div class="project-stat"><div class="num">+0.66%</div><div class="label">Return on paper account</div></div>
+              <div class="project-stat"><div class="num">1.5%</div><div class="label">Max drawdown</div></div>
+              <div class="project-stat"><div class="num">80%</div><div class="label">Fewer tool calls/run</div></div>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-title">AI Trading Agent Team</div>
+            <p class="project-overview">An autonomous team of three AI agents that researches the US market and trades a US$100k paper account on a schedule, with nobody supervising it — built around one question: can an LLM agent be trusted to trade if a rule-based risk gate gets the final say?</p>
+          </div>
+        </a>
+        <div class="project-footer">
+          <!-- TODO: replace # with your repo link for this project -->
+          <a class="project-link-code" href="#" target="_blank" rel="noopener">View details →</a>
         </div>
-        <span class="job-pill">AI Agents · Quant Trading</span>
       </div>
-      <div class="job-meta">November – December 2026</div>
-      <ul class="job-bullets">
-        <li>Built a 3-agent LLM trading system on Qoder Cloud Agents with Moomoo MCP, a 15-min autonomous loop, a 16-rule Python risk gate and least-privilege agent roles; 260 tests pass.</li>
-        <li>Diagnosed a failure mode where an agent searched the file system and burned 60 credits in one test; added tool-call caps and fail-safe rules, cutting the re-test to 0.68 credits (-99%).</li>
-        <li>Ran a regime-switching strategy (breakouts, defensive ETFs plus a hedge, TQQQ/SQQQ momentum), returning +0.66% on a $100K paper account.</li>
-      </ul>
-    </div>
 
-    <div class="job-card" style="--accent:var(--gold);">
-      <div class="job-head">
-        <div>
-          <div class="job-org">From Algorithms to Assets: AI Research and Firm Value in Healthcare</div>
-          <div class="job-role">Independent Researcher</div>
+      <div class="project-card" style="--accent:var(--gold);">
+        <a class="project-open" href="#case-healthcare-ai" aria-label="Open case study: From Algorithms to Assets">
+          <div class="project-kpis">
+            <span class="project-badge">NLP · Financial Modeling</span>
+            <div class="project-stat-row">
+              <div class="project-stat"><div class="num">556K</div><div class="label">Paper–firm pairs scored</div></div>
+              <div class="project-stat"><div class="num">+8%</div><div class="label">Higher Tobin's Q</div></div>
+              <div class="project-stat"><div class="num">15</div><div class="label">AI subfields decomposed</div></div>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-title">From Algorithms to Assets</div>
+            <p class="project-overview">An NLP pipeline that measures how close each US healthcare company is to frontier AI research, matching 10-K filings against 3,210 medical-AI papers — firms closer to the frontier are valued higher, and the premium persists for three years.</p>
+          </div>
+        </a>
+        <div class="project-footer">
+          <!-- TODO: replace # with your repo link for this project -->
+          <a class="project-link-code" href="#" target="_blank" rel="noopener">View details →</a>
         </div>
-        <span class="job-pill">NLP · Financial Modeling</span>
       </div>
-      <!-- <div class="job-meta">Research Project</div> -->
-      <ul class="job-bullets">
-        <li>Processed 3,210 AI papers and 1,228 company filings using Python NLP, generating 500K+ semantic pairs.</li>
-        <li>Built a TF-IDF/BERT-based metric to quantify firms’ alignment with frontier AI technologies.</li>
-        <li>Applied panel regression and LLMs to evaluate AI’s impact on firm value and automate text analysis.</li>
-      </ul>
     </div>
 
     <div class="job-card" style="--accent:var(--pink);">
@@ -753,6 +910,274 @@
       </ul>
     </div>
   </section>
+
+  <!-- ================= PROJECT MODAL: AI Trading Agent Team =================
+       CSS-only (:target) — see the PROJECT MODAL rules in <style>. Closing
+       the "x" or the bottom nav links to #projects, which un-targets this
+       div and lands back on the grid. -->
+  <div class="project-modal" id="case-trading-agent">
+    <a href="#projects" class="project-modal-backdrop" aria-label="Close"></a>
+    <div class="project-modal-panel">
+      <a href="#projects" class="project-modal-close" aria-label="Close">×</a>
+
+      <p class="modal-eyebrow">Case Study · AI Agents</p>
+      <h3 class="modal-title">AI Trading Agent Team</h3>
+      <p class="modal-lede">An autonomous team of three AI agents that researches the US market and trades a US$100k paper account on a schedule, with nobody supervising it. Everything is built around one question: can an LLM agent be trusted to trade if a rule-based risk gate gets the final say on every buy? Over 11 days, the gate held every time.</p>
+
+      <div class="modal-meta-grid">
+        <div>
+          <div class="modal-meta-label">Context</div>
+          <p>I built this for the 2026 Moomoo × Qoder AI Trading Agent Challenge (Singapore, 16–30 Nov 2026). It traded simulated funds only.</p>
+        </div>
+        <div>
+          <div class="modal-meta-label">Stack</div>
+          <div class="chip-row">
+            <span class="chip">Qoder Cloud Agents</span><span class="chip">Moomoo MCP</span><span class="chip">Python</span>
+            <span class="chip">pytest</span><span class="chip">Qoder Drive</span><span class="chip">Chart.js</span><span class="chip">Slack</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODO: replace # with your repo link for this project -->
+      <a class="modal-view-code" href="#" target="_blank" rel="noopener">View code →</a>
+
+      <div class="modal-stats">
+        <div class="modal-stat-card"><div class="num">+0.66%</div><div class="label">Return on paper account</div><div class="sub">US$100k baseline, 17–27 Nov 2026</div></div>
+        <div class="modal-stat-card"><div class="num">1.5%</div><div class="label">Max drawdown</div><div class="sub">Agent-driven trades only</div></div>
+        <div class="modal-stat-card"><div class="num">80%</div><div class="label">Fewer tool calls per run</div><div class="sub">35 → 7 after a cost rewrite</div></div>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">The Problem</div>
+        <div>
+          <p>LLM agents can read news, follow a strategy and place orders. They can also misread a number, make up a price or skip a step. In trading, one mistake like that is a real order.</p>
+          <p>The challenge asked for an agent that trades on its own. I set myself a stricter test: the AI can propose trades, but plain code it cannot override decides whether a trade happens, and every decision, including each refusal, is recorded so a person can replay it later.</p>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Architecture</div>
+        <div>
+          <p>Three agents with separate roles. The <strong>coordinator</strong> decides what each scheduled run should do and hands out tasks. It has no access to order tools. The <strong>researcher</strong> checks news for at most three shortlisted names, and all of its order tools are blocked. The <strong>executor</strong> is the only agent that can trade. It pulls quotes, computes signals, builds a trade proposal, sends it through the risk gate and places the order on one simulated account.</p>
+          <p>The agents run on three schedules in New York time: a 09:00 pre-market brief, a trading loop every 15 minutes from 10:00 to 15:30, and a 16:15 end-of-day report. State and decision logs are stored in Qoder Drive, and alerts go to Slack.</p>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Approach</div>
+        <div class="modal-approach">
+          <div class="approach-step">
+            <span class="n">01</span>
+            <h4>Rule-based signals</h4>
+            <p>The market regime (risk-on or risk-off) comes from SPY against its 20-day moving average and the breadth of a 20-name universe. A Python script ranks candidates by 20-day strength relative to SPY, so the AI never computes its own numbers.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">02</span>
+            <h4>Two-phase strategy</h4>
+            <p>In the steady phase, the agent buys up to two of XLP/XLV/XLU plus an SH hedge, 10% each, when the market is risk-off. In the attack phase, SPY's move from its open sets the direction, traded through TQQQ or SQQQ at 30% of equity, intraday only.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">03</span>
+            <h4>Risk gate</h4>
+            <p>gate.py checks 16 rules before any buy: account, universe, entry window, risk budget, position caps, daily limits, price validity, evidence date and event blackouts. It returns PASS, RESIZE or REJECT. Exits are checked separately, so a safety block can never trap an open position.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">04</span>
+            <h4>Least privilege</h4>
+            <p>Order tools sit with one agent only, tied to one simulated account. Unknown tools are blocked by default. A kill switch and a SAFE mode block new entries whenever the state file is missing or damaged.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">05</span>
+            <h4>Audit and delivery</h4>
+            <p>Every proposal, rejection and fill goes into an append-only log. A read-only dashboard shows NAV, gate outcomes, version history and credit cost. Every rule change is versioned and logged with its reason.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">What Broke and How I Fixed It</div>
+        <div class="modal-table-wrap">
+          <table class="modal-table">
+            <thead><tr><th>Issue</th><th>What happened</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Cost blow-up</td><td>On 18 Nov, one day used 1,203 credits because an agent pasted about 90&nbsp;KB of price data into its own commands</td><td>Cached the opening range once per day, read state in compact form, banned polling, ended runs early when flat. Tool calls fell from 35 to 7</td></tr>
+              <tr><td>A trade that never happened</td><td>On 24 Nov the momentum signal fired, but no agent was told to act on it</td><td>Found it in the decision log (a snapshot entry with no execute entry). Patched the coordinator prompt</td></tr>
+              <tr><td>Missing prices</td><td>The quote tool returned no bid/ask, so every limit price was empty</td><td>Switched to the market snapshot price</td></tr>
+              <tr><td>Lost run record</td><td>A wrong command flag silently dropped a state update</td><td>Corrected the flag in the executor prompt</td></tr>
+              <tr><td>No VIX data</td><td>The MCP account has no index quote tool</td><td>Recorded VIX as unavailable instead of guessing, and used breadth from the universe</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">Impact</div>
+        <div>
+          <p>The risk gate worked. It rejected a stale limit price and kept the agent within its daily entry cap. Each time, the system did what it was designed to do, and the reason was logged.</p>
+          <p>The return is modest: +0.66% with a 1.5% max drawdown over a short window. What the project mainly shows is that an AI agent team can run unattended, be stopped by plain code and leave a record a human can audit.</p>
+          <p>The three skill packages (risk gate, decision log, trading loop) are reusable, use only Python's standard library, and are covered by 260 tests. That includes a replay of the gate against real market data from 19 Nov.</p>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Next Steps</div>
+        <ul>
+          <li>Move the safety rules that are only enforced by prompts today (gate-before-order, the tool-call budget) into the platform, so the AI cannot skip them.</li>
+          <li>Add a momentum mode to the run router so the coordinator prompt no longer has to cover it.</li>
+          <li>Backtest both strategy phases over a longer history before judging whether either has a real edge.</li>
+        </ul>
+      </div>
+
+      <p class="modal-note">Trading ran on a simulated account only. The NAV for 25–27 Nov was rebuilt from fills and daily closes, because the trading loop was paused after 24 Nov. A manual NVDA position is excluded from all figures.</p>
+
+      <div class="modal-nav">
+        <a href="#projects">← All projects</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PROJECT MODAL: From Algorithms to Assets ================= -->
+  <div class="project-modal" id="case-healthcare-ai">
+    <a href="#projects" class="project-modal-backdrop" aria-label="Close"></a>
+    <div class="project-modal-panel">
+      <a href="#projects" class="project-modal-close" aria-label="Close">×</a>
+
+      <p class="modal-eyebrow">Case Study · NLP / Data Science</p>
+      <h3 class="modal-title">From Algorithms to Assets: AI Research and Firm Value in Healthcare</h3>
+      <p class="modal-lede">An NLP pipeline that measures how close each US healthcare company is to frontier AI research, by matching its 10-K filings against 3,210 medical-AI papers from top conferences. The question: do firms whose business looks more like the research frontier get valued higher? They do. The premium persists for three years and is concentrated in clinical AI.</p>
+
+      <div class="modal-meta-grid">
+        <div>
+          <div class="modal-meta-label">Context</div>
+          <p>Bachelor's thesis, Finance &amp; Computer Science, Shanghai Jiao Tong University (2026). Supervised by Prof. Ding Hui and Prof. Yang Yang.</p>
+        </div>
+        <div>
+          <div class="modal-meta-label">Stack</div>
+          <div class="chip-row">
+            <span class="chip">Python</span><span class="chip">FinBERT</span><span class="chip">Transformer Embeddings</span>
+            <span class="chip">Semantic Similarity</span><span class="chip">LLM Zero-Shot Classification</span><span class="chip">TF-IDF</span>
+            <span class="chip">BM25</span><span class="chip">Information Retrieval</span><span class="chip">Web Scraping</span>
+            <span class="chip">PDF Parsing</span><span class="chip">Text Mining</span><span class="chip">Panel Econometrics</span>
+            <span class="chip">Stata</span><span class="chip">SAS</span><span class="chip">CRSP</span><span class="chip">Compustat</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODO: replace # with your repo link for this project -->
+      <a class="modal-view-code" href="#" target="_blank" rel="noopener">View code →</a>
+
+      <div class="modal-stats">
+        <div class="modal-stat-card"><div class="num">556K</div><div class="label">Paper–firm text pairs scored</div><div class="sub">3,210 papers × 1,228 firms, 2007–2024</div></div>
+        <div class="modal-stat-card"><div class="num">+8%</div><div class="label">Higher Tobin's Q</div><div class="sub">Per 1 SD of BERT similarity, p &lt; 0.01</div></div>
+        <div class="modal-stat-card"><div class="num">15</div><div class="label">AI subfields decomposed</div><div class="sub">Clinical AI carries the premium</div></div>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">The Problem</div>
+        <div>
+          <p>Firms spend heavily on AI, but the usual measures of innovation look backwards. Patents arrive years late, and much AI progress is published openly rather than patented. Keyword counts miss meaning: "convolutional network for diagnostic radiology" and "medical imaging recognition" describe the same thing with almost no shared words.</p>
+          <p>I wanted a forward-looking measure: how close a firm's strategy is to where AI research is heading, and whether the market prices that closeness.</p>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Data</div>
+        <div>
+          <p>Research side: over 50,000 papers scraped from NeurIPS, ICML, ICLR, AAAI, IJCAI and CVPR (2007–2024). An LLM classified each one from its title, abstract and keywords, keeping 3,210 that are relevant to healthcare. Full-text PDFs were parsed, and only the abstract, introduction and conclusion were kept, as a cleaner "paper summary".</p>
+          <p>Firm side: 1,228 US-listed pharma, medical-device and healthcare-services firms (by SIC code), using the Item 1 "Business" text from each annual 10-K. Financials come from Compustat and returns from CRSP. The USPTO AI Patent Dataset supplies AI patent output.</p>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Approach</div>
+        <div class="modal-approach">
+          <div class="approach-step">
+            <span class="n">01</span>
+            <h4>LLM corpus screening</h4>
+            <p>Zero-shot LLM classification cut 50,000+ conference papers to 3,210 medical-AI papers. Parsing scripts then pulled out the high-signal sections and dropped references and appendices.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">02</span>
+            <h4>Dual text representation</h4>
+            <p>Each paper summary and each 10-K business section was embedded two ways. FinBERT captures contextual meaning, even when a firm doesn't use AI jargon. TF-IDF vectors capture explicit technical vocabulary.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">03</span>
+            <h4>Similarity at scale</h4>
+            <p>Cosine similarity was computed for every paper–firm pair, 556,429 in total, and aggregated to a firm-year proximity score. Papers from year t were matched to filings from year t+1, so the research always comes first. BM25, Jaccard and keyword overlap served as alternative metrics.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">04</span>
+            <h4>Subfield decomposition</h4>
+            <p>The papers were split into 15 medical-AI subfields: imaging, pathology, clinical decision support, robotics, drug discovery and others. Each regression includes one subfield's similarity together with the similarity to all the other subfields, and an F-test checks whether that subfield adds value beyond the rest.</p>
+          </div>
+          <div class="approach-step">
+            <span class="n">05</span>
+            <h4>Econometric validation</h4>
+            <p>Panel regressions of future Tobin's Q (t+1 to t+3) and buy-and-hold abnormal returns on proximity, with industry and year fixed effects and standard errors clustered two ways. A mechanism test uses AI patent output as the outcome.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">Results: Proximity Over Time</div>
+        <div class="modal-table-wrap">
+          <table class="modal-table">
+            <thead><tr><th>Horizon</th><th>BERT coef.</th><th>TF-IDF coef.</th><th>N</th></tr></thead>
+            <tbody>
+              <tr><td>Tobin's Q, t+1</td><td>0.0025***</td><td>0.0606***</td><td>6,943</td></tr>
+              <tr><td>Tobin's Q, t+2</td><td>0.0032**</td><td>0.0793**</td><td>5,880</td></tr>
+              <tr><td>Tobin's Q, t+3</td><td>0.0038***</td><td>0.0921**</td><td>4,899</td></tr>
+              <tr><td>Abnormal return (BHAR)</td><td>0.0009***</td><td>0.0138*</td><td>5,887</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:16px;">The effect grows rather than fades. That fits AI being a general-purpose technology whose value shows up with a lag. Semantic (BERT) similarity is the stronger and more consistent signal in every specification.</p>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">Which AI Subfields Are Priced</div>
+        <div class="modal-table-wrap">
+          <table class="modal-table">
+            <thead><tr><th>Tier</th><th>Subfields</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Core</td><td>Pathology, imaging, clinical decision support, monitoring, signal processing</td><td>Premium over other AI under both measures</td></tr>
+              <tr><td>Intermediate</td><td>Telemedicine, prognosis, epidemiology, privacy, genomics</td><td>Premium; genomics only under BERT</td></tr>
+              <tr><td>Peripheral</td><td>Medical robotics</td><td>Largest premium in the group, under both measures</td></tr>
+              <tr><td>Peripheral</td><td>Drug discovery, surgical planning</td><td>Not significant under TF-IDF: long cycles, value not yet priced</td></tr>
+              <tr><td>Peripheral</td><td>Healthcare economics, resource optimisation</td><td>Weak or only marginally significant</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:16px;">Mechanism: firms closer to the frontier file more AI patents, with the clearest effects in computer vision and in planning and decision-making. Proximity → innovation → value.</p>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-section">
+        <div class="modal-label">Impact</div>
+        <p>The thesis turns unstructured text into a measurable signal of technological positioning that patents and R&amp;D spending can't provide. It shows that semantic embeddings beat keyword matching for this job, and that the market rewards clinical, application-ready AI far more than management or long-cycle research AI. The same pipeline could be pointed at any industry: build a frontier corpus, embed firm disclosures, then score and decompose.</p>
+      </div>
+
+      <p class="modal-note">Bachelor's thesis, SJTU, June 2026. Results are associations from panel regressions, with timing chosen to reduce reverse causality; they have not been peer-reviewed.</p>
+
+      <div class="modal-nav">
+        <a href="#projects">← All projects</a>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= EDUCATION ================= -->
 
@@ -781,12 +1206,45 @@
     </div>
   </section>
 
+  <!-- ================= SKILLS ================= -->
+  <section id="skills">
+    <p class="eyebrow">Toolkit</p>
+    <h2 class="section-title">Skills &amp; Tools</h2>
+
+    <div class="grid-3">
+      <div class="skill-card" style="--accent:var(--cyan);">
+        <div class="skill-head">📈 Analytics &amp; BI</div>
+        <div class="chip-row">
+          <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">R</span>
+          <span class="chip">Power BI</span><span class="chip">Tableau</span><span class="chip">Bloomberg</span>
+        </div>
+      </div>
+
+      <div class="skill-card" style="--accent:var(--purple);">
+        <div class="skill-head">🧮 Modeling &amp; Research</div>
+        <div class="chip-row">
+          <span class="chip">Excel</span><span class="chip">Think-Cell</span>
+          <span class="chip">ML</span><span class="chip">NLP</span><span class="chip">MS Office</span>
+          <span class="chip">LLM</span><span class="chip">RAG</span><span class="chip">MCP</span><span class="chip">AI Agents</span>
+        </div>
+      </div>
+
+      <div class="skill-card" style="--accent:var(--orange);">
+        <div class="skill-head">💼 Business &amp; Strategy</div>
+        <div class="chip-row">
+          <span class="chip">Market Research</span><span class="chip">Strategy Reports</span>
+          <span class="chip">Competitive Benchmarking</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= AWARDS / LEADERSHIP ================= -->
-  <section id="awards">
+  <section id="activities">
     <div class="section-head">
       <div>
         <p class="eyebrow">Recognition</p>
-        <h2 class="section-title">Awards &amp; Leadership</h2>
+        <h2 class="section-title">Activities &amp; Leadership</h2>
       </div>
       <span class="scroll-hint">Swipe to explore <span class="arrow">→</span></span>
     </div>
@@ -847,39 +1305,6 @@
           <div class="award-title">SJTU Long-Distance Running Team</div>
           <div class="award-desc">Member of the university long-distance running team; competed in the May Day Run and the December 9th Commemorative Run, and placed 4th in the 1500m at the SJTU Sports Meet. A dedicated marathon runner.</div>
           <div class="award-meta">Athletics · 1500m 4th Place</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= SKILLS ================= -->
-  <section id="skills">
-    <p class="eyebrow">Toolkit</p>
-    <h2 class="section-title">Skills &amp; Tools</h2>
-
-    <div class="grid-3">
-      <div class="skill-card" style="--accent:var(--cyan);">
-        <div class="skill-head">📈 Analytics &amp; BI</div>
-        <div class="chip-row">
-          <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">R</span>
-          <span class="chip">Power BI</span><span class="chip">Tableau</span><span class="chip">Bloomberg</span>
-        </div>
-      </div>
-
-      <div class="skill-card" style="--accent:var(--purple);">
-        <div class="skill-head">🧮 Modeling &amp; Research</div>
-        <div class="chip-row">
-          <span class="chip">Excel</span><span class="chip">Think-Cell</span>
-          <span class="chip">ML</span><span class="chip">NLP</span><span class="chip">MS Office</span>
-          <span class="chip">LLM</span><span class="chip">RAG</span><span class="chip">MCP</span><span class="chip">AI Agents</span>
-        </div>
-      </div>
-
-      <div class="skill-card" style="--accent:var(--orange);">
-        <div class="skill-head">💼 Business &amp; Strategy</div>
-        <div class="chip-row">
-          <span class="chip">Market Research</span><span class="chip">Strategy Reports</span>
-          <span class="chip">Competitive Benchmarking</span>
         </div>
       </div>
     </div>
